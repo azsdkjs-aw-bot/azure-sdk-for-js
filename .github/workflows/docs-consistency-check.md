@@ -17,6 +17,8 @@ safe-outputs:
   create-pull-request:
     title-prefix: "[docs] "
     labels: [documentation, automated]
+    github-token: ${{ secrets.AW_PR_TOKEN }}
+    target-repo: Azure/azure-sdk-for-js
 
 ---
 
@@ -44,10 +46,16 @@ Go through each file in the `documentation/` folder and check for:
 
 ## Process
 
-1. Read every markdown file in `documentation/`.
-2. For each claim or instruction, verify it against the current source code and
+1. Pull the latest changes from `Azure/azure-sdk-for-js:main` to ensure you are
+   working with the most up-to-date source code and documentation:
+   ```bash
+   git fetch https://github.com/Azure/azure-sdk-for-js.git main
+   git checkout FETCH_HEAD -- .
+   ```
+2. Read every markdown file in `documentation/`.
+3. For each claim or instruction, verify it against the current source code and
    repository structure using bash and the GitHub tools.
-3. Collect all inconsistencies found.
-4. Fix the documentation files directly using the edit tools.
-5. Create a pull request with all fixes, providing a clear summary of every change
+4. Collect all inconsistencies found.
+5. Fix the documentation files directly using the edit tools.
+6. Create a pull request with all fixes, providing a clear summary of every change
    made and why.
