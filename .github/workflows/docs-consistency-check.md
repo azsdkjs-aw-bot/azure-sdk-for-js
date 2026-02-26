@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 9 * * 1"
-description: Review documentation for inconsistencies with source code and create a PR with fixes
+description: Review documentation for inconsistencies with source code and create an issue with specific fixes
 permissions:
   contents: read
   issues: read
@@ -11,14 +11,12 @@ permissions:
 tools:
   github:
     toolsets: [default]
-  edit:
   bash: true
 safe-outputs:
-  create-pull-request:
+  create-issue:
     title-prefix: "[docs] "
     labels: [documentation, automated]
-    expires: 7d
-    github-token: ${{ secrets.COPILOT_GITHUB_PR_TOKEN }}
+    close-older-issues: true
 
 ---
 
@@ -50,6 +48,11 @@ Go through each file in the `documentation/` folder and check for:
 2. For each claim or instruction, verify it against the current source code and
    repository structure using bash and the GitHub tools.
 3. Collect all inconsistencies found.
-4. Fix the documentation files directly using the edit tools.
-5. Create a pull request with all fixes, providing a clear summary of every change
-   made and why.
+4. Create an issue describing every inconsistency with enough detail for someone
+   to fix it without further investigation. For each inconsistency include:
+   - The **file path** and **line number(s)** where the problem is.
+   - A **quoted snippet** of the current (incorrect) text.
+   - The **exact replacement text** or specific correction needed.
+   - A brief **explanation** of why the current text is wrong (e.g. which API
+     changed, which command is now different).
+5. If no inconsistencies are found, do not create an issue.
