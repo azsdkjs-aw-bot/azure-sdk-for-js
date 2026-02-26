@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 9 * * 1"
-description: Review documentation for inconsistencies with source code and create an issue with specific fixes
+description: Review documentation for inconsistencies with source code and create a PR with fixes
 permissions:
   contents: read
   issues: read
@@ -11,12 +11,14 @@ permissions:
 tools:
   github:
     toolsets: [default]
+  edit:
   bash: true
 safe-outputs:
-  create-issue:
+  create-pull-request:
     title-prefix: "[docs] "
     labels: [documentation, automated]
-    close-older-issues: true
+    github-token: ${{ secrets.AW_PR_TOKEN }}
+    target-repo: Azure/azure-sdk-for-js
 
 ---
 
@@ -44,15 +46,16 @@ Go through each file in the `documentation/` folder and check for:
 
 ## Process
 
-1. Read every markdown file in `documentation/`.
-2. For each claim or instruction, verify it against the current source code and
+1. Pull the latest changes from `Azure/azure-sdk-for-js:main` to ensure you are
+   working with the most up-to-date source code and documentation:
+   ```bash
+   git fetch https://github.com/Azure/azure-sdk-for-js.git main
+   git checkout FETCH_HEAD -- .
+   ```
+2. Read every markdown file in `documentation/`.
+3. For each claim or instruction, verify it against the current source code and
    repository structure using bash and the GitHub tools.
-3. Collect all inconsistencies found.
-4. Create an issue describing every inconsistency with enough detail for someone
-   to fix it without further investigation. For each inconsistency include:
-   - The **file path** and **line number(s)** where the problem is.
-   - A **quoted snippet** of the current (incorrect) text.
-   - The **exact replacement text** or specific correction needed.
-   - A brief **explanation** of why the current text is wrong (e.g. which API
-     changed, which command is now different).
-5. If no inconsistencies are found, do not create an issue.
+4. Collect all inconsistencies found.
+5. Fix the documentation files directly using the edit tools.
+6. Create a pull request with all fixes, providing a clear summary of every change
+   made and why.
